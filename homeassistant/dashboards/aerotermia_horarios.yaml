@@ -1,0 +1,560 @@
+title: Aerotermia Horarios
+views:
+- type: sections
+  title: Calefacción
+  path: calefaccion
+  icon: mdi:radiator
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Mi semana
+      icon: mdi:calendar-week
+    - type: tile
+      entity: script.calefaccion_leer_todos_horarios
+      name: Actualizar horarios
+      icon: mdi:refresh
+      color: blue
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_leer_todos_horarios
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_leer_todos_horarios
+      grid_options:
+        columns: full
+        rows: 1
+    - type: markdown
+      content: '{% set dias=[(''lunes'',''Lunes'',0),(''martes'',''Martes'',1),(''miercoles'',''Miércoles'',2),(''jueves'',''Jueves'',3),(''viernes'',''Viernes'',4),(''sabado'',''Sábado'',5),(''domingo'',''Domingo'',6)] %}
+
+        {% for k,d,idx in dias %}{% set ns=namespace(f=[],txt=[],svg="<svg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 480 18''>") %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~k~''_''~i) %}{% if ''-'' in v %}{% set ns.f=ns.f+[v] %}{% endif %}{% endfor %}{% for h in range(24) %}{% set ns.svg=ns.svg~"<rect x=''"~(h*20+1)~"'' y=''1'' width=''17'' height=''16'' rx=''2'' fill=''#555''/>" %}{% endfor %}{% for v in ns.f %}{% set p=v.split(''@'') %}{% set r=p[0].split(''-'') %}{% set t=p[1]|float(0) if p|length>1 else 0 %}{% set a=r[0][:2]|int*60+r[0][3:5]|int %}{% set z=r[1][:2]|int*60+r[1][3:5]|int %}{% set ns.svg=ns.svg~"<rect x=''"~(a/3+1)~"'' y=''1'' width=''"~((z-a)/3-2)~"'' height=''16'' rx=''2'' fill=''"~(''#1e88e5'' if t<20 else ''#43a047'' if t<21.5 else ''#fb8c00'' if t<23 else ''#e53935'')~"''/>" %}{% set c=''#1e88e5'' if t<20 else ''#43a047'' if t<21.5 else ''#fb8c00'' if t<23 else ''#e53935'' %}{% set q=('' · ''~p[1]~'' °C'' if p|length>1 else '''') %}{% set ns.txt=ns.txt+["<font color=''"~c~"''>■</font>&nbsp;"~r[0]~"–"~r[1]~q~"&nbsp;&nbsp; "] %}{% endfor %}{% for h in range(24) %}{% set ns.svg=ns.svg~"<rect x=''"~(h*20+19)~"'' y=''1'' width=''1'' height=''16'' fill=''#111''/><text x=''"~(h*20+9.5)~"'' y=''12'' font-family=''sans-serif'' font-size=''8'' text-anchor=''middle'' fill=''#fff''>"~h~"</text>" %}{% endfor %}
+
+        ### {{ d }}
+
+        <img src="data:image/svg+xml;base64,{{ (ns.svg~''</svg>'')|base64_encode }}" width="100%">
+
+
+        {{ ns.txt|join('' '') if ns.txt else ''Sin franjas'' }}
+
+
+        {% endfor %}
+
+        <small>Azul: menos de 20° · verde: 20–21° · naranja: 21,5–22,5° · rojo: 23° o más.</small>'
+      grid_options:
+        columns: full
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Cambiar un día
+      icon: mdi:pencil
+    - type: entities
+      entities:
+      - entity: input_select.calefaccion_horario_dia
+        name: Día
+      grid_options:
+        columns: full
+    - type: tile
+      entity: script.calefaccion_panel_cargar
+      name: Cargar
+      icon: mdi:download
+      color: blue
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_panel_cargar
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_panel_cargar
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set s=states(''input_text.calef_estado_carga'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
+      grid_options:
+        columns: 6
+    - type: markdown
+      content: 'Formato: `06:00-08:00@21, 08:00-24:00@19.5`'
+      grid_options:
+        columns: full
+    - type: entities
+      entities:
+      - entity: input_text.calefaccion_horario_texto
+        name: Franjas
+      grid_options:
+        columns: full
+    - type: tile
+      entity: script.calefaccion_panel_guardar
+      name: Guardar
+      icon: mdi:content-save
+      color: red
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_panel_guardar
+        confirmation:
+          text: ¿Escribir este horario de calefacción en el termostato?
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_panel_guardar
+        confirmation:
+          text: ¿Escribir este horario de calefacción en el termostato?
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set s=states(''input_text.calef_estado_guardar'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: heading
+      heading: Copiar a otros días
+      icon: mdi:content-copy
+    - type: tile
+      entity: input_boolean.copiar_calef_lunes
+      name: Lunes
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.copiar_calef_martes
+      name: Martes
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.copiar_calef_miercoles
+      name: Miércoles
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.copiar_calef_jueves
+      name: Jueves
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.copiar_calef_viernes
+      name: Viernes
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.copiar_calef_sabado
+      name: Sábado
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.copiar_calef_domingo
+      name: Domingo
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: script.calefaccion_copiar_a_dias
+      name: Copiar
+      icon: mdi:content-copy
+      color: red
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_copiar_a_dias
+        confirmation:
+          text: ¿Escribir este horario en todos los días marcados?
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.calefaccion_copiar_a_dias
+        confirmation:
+          text: ¿Escribir este horario en todos los días marcados?
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set s=states(''input_text.calef_estado_copiar'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
+      grid_options:
+        columns: 6
+- type: sections
+  title: Agua caliente
+  path: acs
+  icon: mdi:water-boiler
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Mi semana
+      icon: mdi:calendar-week
+    - type: tile
+      entity: script.acs_leer_todos_horarios
+      name: Actualizar horarios
+      icon: mdi:refresh
+      color: blue
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.acs_leer_todos_horarios
+        data:
+          programa: ACS
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.acs_leer_todos_horarios
+        data:
+          programa: ACS
+      grid_options:
+        columns: full
+        rows: 1
+    - type: markdown
+      content: '{% set dias=[(''lunes'',''Lunes'',0),(''martes'',''Martes'',1),(''miercoles'',''Miércoles'',2),(''jueves'',''Jueves'',3),(''viernes'',''Viernes'',4),(''sabado'',''Sábado'',5),(''domingo'',''Domingo'',6)] %}
+
+        {% for k,d,idx in dias %}{% set ns=namespace(f=[],txt=[],svg="<svg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 480 18''>") %}{% for i in range(1,4) %}{% set v=states(''sensor.acs_horario_''~k~''_''~i) %}{% if ''-'' in v %}{% set ns.f=ns.f+[v] %}{% endif %}{% endfor %}{% for h in range(24) %}{% set ns.svg=ns.svg~"<rect x=''"~(h*20+1)~"'' y=''1'' width=''17'' height=''16'' rx=''2'' fill=''#555''/>" %}{% endfor %}{% for v in ns.f %}{% set p=v.split(''@'') %}{% set r=p[0].split(''-'') %}{% set t=p[1]|float(0) if p|length>1 else 0 %}{% set a=r[0][:2]|int*60+r[0][3:5]|int %}{% set z=r[1][:2]|int*60+r[1][3:5]|int %}{% set ns.svg=ns.svg~"<rect x=''"~(a/3+1)~"'' y=''1'' width=''"~((z-a)/3-2)~"'' height=''16'' rx=''2'' fill=''"~''#fb8c00''~"''/>" %}{% set q=('' · ''~p[1]~'' °C'' if p|length>1 else '''') %}{% set ns.txt=ns.txt+["<font color=''#fb8c00''>■</font>&nbsp;"~r[0]~"–"~r[1]~q~"&nbsp;&nbsp; "] %}{% endfor %}{% for h in range(24) %}{% set ns.svg=ns.svg~"<rect x=''"~(h*20+19)~"'' y=''1'' width=''1'' height=''16'' fill=''#111''/><text x=''"~(h*20+9.5)~"'' y=''12'' font-family=''sans-serif'' font-size=''8'' text-anchor=''middle'' fill=''#fff''>"~h~"</text>" %}{% endfor %}
+
+        ### {{ d }}
+
+        <img src="data:image/svg+xml;base64,{{ (ns.svg~''</svg>'')|base64_encode }}" width="100%">
+
+
+        {{ ns.txt|join('' '') if ns.txt else ''Sin franjas'' }}
+
+
+        {% endfor %}
+
+        <small>Naranja: agua caliente activa.</small>'
+      grid_options:
+        columns: full
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Cambiar un día de agua caliente
+      icon: mdi:pencil
+    - type: entities
+      entities:
+      - entity: input_select.acs_horario_dia
+        name: Día
+      grid_options:
+        columns: full
+    - type: tile
+      entity: script.acs_panel_cargar
+      name: Cargar
+      icon: mdi:download
+      color: blue
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.acs_panel_cargar
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.acs_panel_cargar
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set s=states(''input_text.acs_estado_carga'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: heading
+      heading: Franjas
+      icon: mdi:clock-outline
+    - type: entities
+      entities:
+      - entity: input_datetime.acs_horario_desde
+        name: Franja 1 desde
+      - entity: input_datetime.acs_horario_hasta
+        name: Franja 1 hasta
+      - entity: input_datetime.acs_horario_franja_2_desde
+        name: Franja 2 desde
+      - entity: input_datetime.acs_horario_franja_2_hasta
+        name: Franja 2 hasta
+      - entity: input_datetime.acs_horario_franja_3_desde
+        name: Franja 3 desde
+      - entity: input_datetime.acs_horario_franja_3_hasta
+        name: Franja 3 hasta
+      grid_options:
+        columns: full
+    - type: tile
+      entity: script.acs_panel_guardar
+      name: Guardar
+      icon: mdi:content-save
+      color: red
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.acs_panel_guardar
+        confirmation:
+          text: 'Atención: en ACS aún no está comprobado que se conserve la temperatura (55 °C). ¿Escribir en el termostato?'
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.acs_panel_guardar
+        confirmation:
+          text: 'Atención: en ACS aún no está comprobado que se conserve la temperatura (55 °C). ¿Escribir en el termostato?'
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set s=states(''input_text.acs_estado_guardar'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
+      grid_options:
+        columns: 6
+- type: sections
+  title: Ruido
+  path: ruido
+  icon: mdi:volume-low
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Reducción de ruido
+      icon: mdi:volume-low
+    - type: tile
+      entity: script.ruido_leer_franjas
+      name: Actualizar horarios
+      icon: mdi:refresh
+      color: blue
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.ruido_leer_franjas
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.ruido_leer_franjas
+      grid_options:
+        columns: full
+        rows: 1
+    - type: markdown
+      content: '{% set dias=[(''lunes'',''Lunes'',0),(''martes'',''Martes'',1),(''miercoles'',''Miércoles'',2),(''jueves'',''Jueves'',3),(''viernes'',''Viernes'',4),(''sabado'',''Sábado'',5),(''domingo'',''Domingo'',6)] %}
+
+        {% for k,d,idx in dias %}{% set ns=namespace(f=[],txt=[],svg="<svg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 480 18''>") %}{% set n=state_attr(''sensor.ruido_franjas'',''num'') %}{% set a=state_attr(''sensor.ruido_franjas'',k) or {} %}{% for i in range(n[idx]|int(1) if n else 1) %}{% if a.get(''i''~i,'''')|length==11 %}{% set ns.f=ns.f+[a[''i''~i]] %}{% endif %}{% endfor %}{% for h in range(24) %}{% set ns.svg=ns.svg~"<rect x=''"~(h*20+1)~"'' y=''1'' width=''17'' height=''16'' rx=''2'' fill=''#555''/>" %}{% endfor %}{% for v in ns.f %}{% set p=v.split(''@'') %}{% set r=p[0].split(''-'') %}{% set t=p[1]|float(0) if p|length>1 else 0 %}{% set a=r[0][:2]|int*60+r[0][3:5]|int %}{% set z=r[1][:2]|int*60+r[1][3:5]|int %}{% set ns.svg=ns.svg~"<rect x=''"~(a/3+1)~"'' y=''1'' width=''"~((z-a)/3-2)~"'' height=''16'' rx=''2'' fill=''"~''#8e24aa''~"''/>" %}{% set q=('' · ''~p[1]~'' °C'' if p|length>1 else '''') %}{% set ns.txt=ns.txt+["<font color=''#8e24aa''>■</font>&nbsp;"~r[0]~"–"~r[1]~q~"&nbsp;&nbsp; "] %}{% endfor %}{% for h in range(24) %}{% set ns.svg=ns.svg~"<rect x=''"~(h*20+19)~"'' y=''1'' width=''1'' height=''16'' fill=''#111''/><text x=''"~(h*20+9.5)~"'' y=''12'' font-family=''sans-serif'' font-size=''8'' text-anchor=''middle'' fill=''#fff''>"~h~"</text>" %}{% endfor %}
+
+        ### {{ d }}
+
+        <img src="data:image/svg+xml;base64,{{ (ns.svg~''</svg>'')|base64_encode }}" width="100%">
+
+
+        {{ ns.txt|join('' '') if ns.txt else ''Sin franjas'' }}
+
+
+        {% endfor %}
+
+        <small>Morado: reducción de ruido activa.</small>'
+      grid_options:
+        columns: full
+    column_span: 2
+  - type: grid
+    cards:
+    - type: heading
+      heading: Cambiar horario
+      icon: mdi:pencil
+    - type: entities
+      entities:
+      - entity: input_select.ruido_editar_dia
+        name: Cargar desde
+      grid_options:
+        columns: full
+    - type: tile
+      entity: script.ruido_cargar_dia
+      name: Cargar
+      icon: mdi:download
+      color: blue
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: script.ruido_cargar_dia
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.ruido_cargar_dia
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set s=states(''input_text.ruido_estado_carga'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
+      grid_options:
+        columns: 6
+    - type: entities
+      entities:
+      - entity: input_text.ruido_editar_texto
+        name: Franjas
+      grid_options:
+        columns: full
+  - type: grid
+    cards:
+    - type: heading
+      heading: Guardar en
+      icon: mdi:calendar-check
+    - type: tile
+      entity: input_boolean.ruido_copiar_lunes
+      name: Lunes
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.ruido_copiar_martes
+      name: Martes
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.ruido_copiar_miercoles
+      name: Miércoles
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.ruido_copiar_jueves
+      name: Jueves
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.ruido_copiar_viernes
+      name: Viernes
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.ruido_copiar_sabado
+      name: Sábado
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: tile
+      entity: input_boolean.ruido_copiar_domingo
+      name: Domingo
+      icon: mdi:calendar-check
+      color: green
+      hide_state: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '&nbsp;'
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.ruido_hay_dias
+      name: Guardar
+      icon: mdi:content-save
+      color: green
+      hide_state: true
+      tap_action: &id001
+        action: perform-action
+        perform_action: script.ruido_guardar_dias
+        confirmation:
+          text: ¿Escribir este horario de ruido en los días marcados?
+      icon_tap_action: *id001
+      grid_options:
+        columns: 6
+        rows: 1
+    - type: markdown
+      text_only: true
+      content: '{% set l=[] + [(''lunes'',''Lunes''),(''martes'',''Martes''),(''miercoles'',''Miércoles''),(''jueves'',''Jueves''),(''viernes'',''Viernes''),(''sabado'',''Sábado''),(''domingo'',''Domingo'')] %}{% set ns=namespace(d=[]) %}{% for k,n in l %}{% if is_state(''input_boolean.ruido_copiar_''~k,''on'') %}{% set ns.d=ns.d+[n] %}{% endif %}{% endfor %}{% set s=states(''input_text.ruido_estado_guardar'') %}{% set p=s.split(''|'') %}{% if p[0]==''info'' %}<ha-alert alert-type="info">{{ p[1] }}</ha-alert>{% elif ns.d %}Guarda las franjas en: **{{ ns.d|join('', '') }}**{% elif ''|'' in s %}<ha-alert alert-type="{{ p[0] }}">{{ p[1] }}</ha-alert>{% else %}Marca los días donde quieres guardar las franjas.{% endif %}'
+      grid_options:
+        columns: 6

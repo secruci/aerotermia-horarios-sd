@@ -1,0 +1,276 @@
+input_boolean:
+  copiar_calef_lunes:
+    name: Copiar a Lunes
+    icon: mdi:calendar-check
+  copiar_calef_martes:
+    name: Copiar a Martes
+    icon: mdi:calendar-check
+  copiar_calef_miercoles:
+    name: Copiar a Miércoles
+    icon: mdi:calendar-check
+  copiar_calef_jueves:
+    name: Copiar a Jueves
+    icon: mdi:calendar-check
+  copiar_calef_viernes:
+    name: Copiar a Viernes
+    icon: mdi:calendar-check
+  copiar_calef_sabado:
+    name: Copiar a Sábado
+    icon: mdi:calendar-check
+  copiar_calef_domingo:
+    name: Copiar a Domingo
+    icon: mdi:calendar-check
+script:
+  calefaccion_copiar_a_dias:
+    alias: Calefacción - Copiar horario a varios días
+    icon: mdi:content-copy
+    mode: single
+    sequence:
+    - variables:
+        origen: '{{ states(''input_select.calefaccion_horario_dia'') }}'
+        destinos: '{% set ns=namespace(l=[]) %}{% for k,n in [(''lunes'',''Lunes''),(''martes'',''Martes''),(''miercoles'',''Miércoles''),(''jueves'',''Jueves''),(''viernes'',''Viernes''),(''sabado'',''Sábado''),(''domingo'',''Domingo'')] %}{% if is_state(''input_boolean.copiar_calef_''~k,''on'') %}{% set ns.l=ns.l+[n] %}{% endif %}{% endfor %}{{ ns.l }}'
+    - variables:
+        plan: '{% set ns=namespace(f=[],ok=true,fin=''00:00'') %}{% for p in states(''input_text.calefaccion_horario_texto'').split('','') if p.strip() %}{% set s=p.strip() %}{% if s|regex_match(''^([01][0-9]|2[0-3]):[0-5][0-9]-(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)@[0-9]{1,2}([.][05])?$'') %}{% set q=s.split(''@'') %}{% set r=q[0].split(''-'') %}{% set t=q[1]|float %}{% if r[0]>=r[1] or r[0]<ns.fin or t<5 or t>30 %}{% set ns.ok=false %}{% endif %}{% set ns.fin=r[1] %}{% set ns.f=ns.f+[q[0]~''@''~''%.1f''|format(t)] %}{% else %}{% set ns.ok=false %}{% endif %}{% endfor %}{{ {''ok'': ns.ok and 0<ns.f|count<=12, ''f'': ns.f} }}'
+    - if:
+      - condition: template
+        value_template: '{{ plan.ok and destinos|count > 0 }}'
+      then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.calef_estado_copiar
+        data:
+          value: info|Guardando... espera a que termine.
+      - variables:
+          mal: []
+      - repeat:
+          for_each: '{{ destinos }}'
+          sequence:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.calefaccion_horario_dia
+            data:
+              option: '{{ repeat.item }}'
+          - action: script.calefaccion_aplicar_horario
+            continue_on_error: true
+          - wait_template: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~slug~''_''~i) %}{% if ''@'' in v %}{% set p=v.split(''@'') %}{% set ns.f=ns.f+[p[0]~''@''~''%.1f''|format(p[1]|float)] %}{% endif %}{% endfor %}{{ ns.f == plan.f }}'
+            timeout:
+              seconds: 30
+            continue_on_timeout: true
+          - variables:
+              bien: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~slug~''_''~i) %}{% if ''@'' in v %}{% set p=v.split(''@'') %}{% set ns.f=ns.f+[p[0]~''@''~''%.1f''|format(p[1]|float)] %}{% endif %}{% endfor %}{{ ns.f == plan.f }}'
+          - if:
+            - condition: template
+              value_template: '{{ not bien }}'
+            then:
+            - action: input_text.set_value
+              target:
+                entity_id: input_text.calef_estado_copiar
+              data:
+                value: error|Falló en {{ repeat.item }}. Se detiene la copia; revisa el termostato.
+            - action: input_select.select_option
+              target:
+                entity_id: input_select.calefaccion_horario_dia
+              data:
+                option: '{{ origen }}'
+            - stop: Copia sin confirmar
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.calefaccion_horario_dia
+        data:
+          option: '{{ origen }}'
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+          - input_boolean.copiar_calef_lunes
+          - input_boolean.copiar_calef_martes
+          - input_boolean.copiar_calef_miercoles
+          - input_boolean.copiar_calef_jueves
+          - input_boolean.copiar_calef_viernes
+          - input_boolean.copiar_calef_sabado
+          - input_boolean.copiar_calef_domingo
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.calef_estado_copiar
+        data:
+          value: success|Todo guardado correctamente a las {{ now().strftime('%H:%M:%S') }}
+      else:
+      - if:
+        - condition: template
+          value_template: '{{ destinos|count == 0 }}'
+        then:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.calef_estado_copiar
+          data:
+            value: 'error|No se ha copiado: no has marcado ningún día.'
+        else:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.calef_estado_copiar
+          data:
+            value: 'error|No se ha guardado: revisa las franjas (HH:MM-HH:MM@T con dos cifras, en orden y sin solapes).'
+  acs_panel_cargar:
+    alias: ACS panel - Cargar día
+    mode: single
+    sequence:
+    - &id001
+      action: input_select.select_option
+      target:
+        entity_id: input_select.acs_horario_programa
+      data:
+        option: ACS
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.acs_estado_carga
+      data:
+        value: info|Cargando...
+    - action: script.acs_cargar_horario_dia
+      continue_on_error: true
+    - variables:
+        hay: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][state_attr(''input_select.acs_horario_dia'',''options'').index(states(''input_select.acs_horario_dia''))] %}{{ ''-'' in states(''sensor.acs_horario_''~slug~''_1'') }}'
+    - if:
+      - condition: template
+        value_template: '{{ hay }}'
+      then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.acs_estado_carga
+        data:
+          value: success|{{ states('input_select.acs_horario_dia') }} cargado a las {{ now().strftime('%H:%M:%S') }}
+      else:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.acs_estado_carga
+        data:
+          value: 'error|No se ha cargado {{ states(''input_select.acs_horario_dia'') }}: el termostato no ha devuelto datos. Pulsa Actualizar horarios y revisa que ebusd esté conectado.'
+  acs_panel_guardar:
+    alias: ACS panel - Guardar día
+    mode: single
+    sequence:
+    - *id001
+    - variables:
+        plan: '{% set ns=namespace(f=[],ok=true,fin=''00:00'',hueco=false) %}{% for p in ['''', ''franja_2_'', ''franja_3_''] %}{% set a=states(''input_datetime.acs_horario_''~p~''desde'')[:5] %}{% set z=states(''input_datetime.acs_horario_''~p~''hasta'')[:5] %}{% if a==z %}{% set ns.hueco=true %}{% else %}{% set z=''24:00'' if z in [''00:00'',''23:59''] else z %}{% if ns.hueco or a>=z or a<ns.fin %}{% set ns.ok=false %}{% endif %}{% set ns.fin=z %}{% set ns.f=ns.f+[a~''-''~z] %}{% endif %}{% endfor %}{{ {''ok'': ns.ok and ns.f|count>0, ''f'': ns.f} }}'
+    - if:
+      - condition: template
+        value_template: '{{ plan.ok }}'
+      then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.acs_estado_guardar
+        data:
+          value: info|Guardando...
+      - action: script.acs_aplicar_horario
+        continue_on_error: true
+      - delay:
+          seconds: 8
+      - variables:
+          leido: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][state_attr(''input_select.acs_horario_dia'',''options'').index(states(''input_select.acs_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,4) %}{% set v=states(''sensor.acs_horario_''~slug~''_''~i) %}{% if ''-'' in v %}{% set ns.f=ns.f+[v.split(''@'')[0]] %}{% endif %}{% endfor %}{{ ns.f }}'
+      - if:
+        - condition: template
+          value_template: '{{ leido == plan.f }}'
+        then:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.acs_estado_guardar
+          data:
+            value: success|{{ states('input_select.acs_horario_dia') }} guardado correctamente a las {{ now().strftime('%H:%M:%S') }}
+        else:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.acs_estado_guardar
+          data:
+            value: error|Sin confirmar. Enviado {{ plan.f|join(', ') }} y leído {{ leido|join(', ') }}. Actualiza y revisa el termostato.
+      else:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.acs_estado_guardar
+        data:
+          value: 'error|No se ha guardado: cada Desde debe ser anterior a su Hasta, sin solapes ni huecos, y al menos una franja.'
+  calefaccion_panel_cargar:
+    alias: Calefacción panel - Cargar día
+    mode: single
+    sequence:
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.calef_estado_carga
+      data:
+        value: info|Cargando...
+    - action: script.calefaccion_cargar_horario_dia
+      continue_on_error: true
+    - variables:
+        hay: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{{ ''-'' in states(''sensor.calefaccion_horario_''~slug~''_1'') }}'
+    - if:
+      - condition: template
+        value_template: '{{ hay }}'
+      then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.calef_estado_carga
+        data:
+          value: success|{{ states('input_select.calefaccion_horario_dia') }} cargado a las {{ now().strftime('%H:%M:%S') }}
+      else:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.calef_estado_carga
+        data:
+          value: 'error|No se ha cargado {{ states(''input_select.calefaccion_horario_dia'') }}: sin datos. Pulsa Actualizar horarios.'
+  calefaccion_panel_guardar:
+    alias: Calefacción panel - Guardar día
+    mode: single
+    sequence:
+    - variables:
+        plan: '{% set ns=namespace(f=[],ok=true,fin=''00:00'') %}{% for p in states(''input_text.calefaccion_horario_texto'').split('','') if p.strip() %}{% set s=p.strip() %}{% if s|regex_match(''^([01][0-9]|2[0-3]):[0-5][0-9]-(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)@[0-9]{1,2}([.][05])?$'') %}{% set q=s.split(''@'') %}{% set r=q[0].split(''-'') %}{% set t=q[1]|float %}{% if r[0]>=r[1] or r[0]<ns.fin or t<5 or t>30 %}{% set ns.ok=false %}{% endif %}{% set ns.fin=r[1] %}{% set ns.f=ns.f+[q[0]~''@''~''%.1f''|format(t)] %}{% else %}{% set ns.ok=false %}{% endif %}{% endfor %}{{ {''ok'': ns.ok and 0<ns.f|count<=12, ''f'': ns.f} }}'
+    - if:
+      - condition: template
+        value_template: '{{ plan.ok }}'
+      then:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.calef_estado_guardar
+        data:
+          value: info|Guardando...
+      - action: script.calefaccion_aplicar_horario
+        continue_on_error: true
+      - wait_template: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~slug~''_''~i) %}{% if ''@'' in v %}{% set p=v.split(''@'') %}{% set ns.f=ns.f+[p[0]~''@''~''%.1f''|format(p[1]|float)] %}{% endif %}{% endfor %}{{ ns.f == plan.f }}'
+        timeout:
+          seconds: 30
+        continue_on_timeout: true
+      - variables:
+          bien: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~slug~''_''~i) %}{% if ''@'' in v %}{% set p=v.split(''@'') %}{% set ns.f=ns.f+[p[0]~''@''~''%.1f''|format(p[1]|float)] %}{% endif %}{% endfor %}{{ ns.f == plan.f }}'
+      - if:
+        - condition: template
+          value_template: '{{ bien }}'
+        then:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.calef_estado_guardar
+          data:
+            value: success|{{ states('input_select.calefaccion_horario_dia') }} guardado correctamente a las {{ now().strftime('%H:%M:%S') }}
+        else:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.calef_estado_guardar
+          data:
+            value: error|Sin confirmar en {{ states('input_select.calefaccion_horario_dia') }}. Actualiza horarios y revisa el termostato.
+      else:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.calef_estado_guardar
+        data:
+          value: 'error|No se ha guardado: revisa las franjas (HH:MM-HH:MM@T con dos cifras, en orden y sin solapes).'
+input_text:
+  acs_estado_carga:
+    name: ACS estado carga
+    max: 255
+  acs_estado_guardar:
+    name: ACS estado guardar
+    max: 255
+  calef_estado_carga:
+    name: Calefacción estado carga
+    max: 255
+  calef_estado_guardar:
+    name: Calefacción estado guardar
+    max: 255
+  calef_estado_copiar:
+    name: Calefacción estado copiar
+    max: 255
