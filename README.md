@@ -12,6 +12,7 @@ Panel para ver y cambiar desde Home Assistant los programas semanales de **calef
 - Está basada en el trabajo de **[edudele](https://github.com/edudele/ebusd-configuration)** (licencia GPL-3.0). Yo no soy su autor ni tengo relación con él.
 - Los botones de **Guardar** **escriben en el termostato de tu casa**. Si algo sale mal puedes dejar la calefacción o el agua caliente con un horario que no esperas.
 - **Úsalo bajo tu responsabilidad.** Haz copias de seguridad y no sigas si algo de las comprobaciones no coincide.
+- Utiliza la IA para que te ayude en todo el proceso, que verifique ella todo antes de hacer nada.
 
 ## Qué hace
 - Muestra la semana completa en barras de 24 horas, con color según el programa o la temperatura.
