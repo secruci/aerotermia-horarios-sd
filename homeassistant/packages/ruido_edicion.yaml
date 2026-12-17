@@ -82,12 +82,22 @@ script:
     alias: Ruido - Leer todas las franjas
     mode: restart
     sequence:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.progreso_ruido_lectura
+      data:
+        value: 0
     - action: mqtt.publish
       data:
         topic: domotica/ebusd/bass0/silentTimer.TimeSlotsPerWeekday/get
         payload: ''
     - delay:
         seconds: 3
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.progreso_ruido_lectura
+      data:
+        value: 10
     - repeat:
         for_each:
         - lunes
@@ -111,6 +121,11 @@ script:
                 payload: '{{ repeat.index - 1 }}'
             - delay:
                 seconds: 2
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.progreso_ruido_lectura
+          data:
+            value: '{{ (10 + repeat.index / 7 * 90) | round(0) }}'
   ruido_cargar_dia:
     alias: Ruido - Cargar día
     mode: single
@@ -153,11 +168,17 @@ script:
           entity_id: input_text.ruido_estado_guardar
         data:
           value: info|Guardando... no toques nada hasta que termine.
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_ruido_guardar
+        data:
+          value: 0
       - repeat:
           for_each: '{{ destinos }}'
           sequence:
           - variables:
               en: '{{ repeat.item }}'
+              di: '{{ repeat.index }}'
           - repeat:
               count: '{{ plan.f|count }}'
               sequence:
@@ -168,10 +189,25 @@ script:
                 continue_on_error: true
               - delay:
                   seconds: 3
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.progreso_ruido_guardar
+                data:
+                  value: '{{ (((di-1)*(plan.f|count)+repeat.index) / (destinos|count*(plan.f|count)) * 80) | round(0) }}'
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_ruido_guardar
+        data:
+          value: 85
       - action: script.ruido_leer_franjas
         continue_on_error: true
       - delay:
           seconds: 3
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_ruido_guardar
+        data:
+          value: 95
       - variables:
           mal: '{% set en=[''Monday'',''Tuesday'',''Wednesday'',''Thursday'',''Friday'',''Saturday'',''Sunday''] %}{% set es=[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''] %}{% set k=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''] %}{% set n=state_attr(''sensor.ruido_franjas'',''num'') %}{% set esperado=[] + plan.f %}{% set ns=namespace(mal=[]) %}{% for d in destinos %}{% set i=en.index(d) %}{% set a=state_attr(''sensor.ruido_franjas'',k[i]) or {} %}{% set ok=namespace(v=n is not none and n[i]|int(0)==esperado|count) %}{% for x in esperado %}{% if a.get(''i''~loop.index0)!=x[0]~''-''~x[1] %}{% set ok.v=false %}{% endif %}{% endfor %}{% if not ok.v %}{% set ns.mal=ns.mal+[es[i]] %}{% endif %}{% endfor %}{{ ns.mal }}'
       - action: input_boolean.turn_off
@@ -188,6 +224,11 @@ script:
         - condition: template
           value_template: '{{ mal|count == 0 }}'
         then:
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.progreso_ruido_guardar
+          data:
+            value: 100
         - action: input_text.set_value
           target:
             entity_id: input_text.ruido_estado_guardar
@@ -215,3 +256,18 @@ script:
             entity_id: input_text.ruido_estado_guardar
           data:
             value: 'error|No se ha guardado: revisa las franjas (HH:MM-HH:MM, en orden, sin solapes, minutos de 10 en 10).'
+input_number:
+  progreso_ruido_lectura:
+    name: Progreso Ruido lectura
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'
+  progreso_ruido_guardar:
+    name: Progreso Ruido guardado
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'

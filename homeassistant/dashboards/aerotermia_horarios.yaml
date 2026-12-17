@@ -12,20 +12,54 @@ views:
       heading: Mi semana
       icon: mdi:calendar-week
     - type: tile
-      entity: script.calefaccion_leer_todos_horarios
+      entity: script.calefaccion_panel_leer
       name: Actualizar horarios
       icon: mdi:refresh
       color: blue
       hide_state: true
-      tap_action:
+      tap_action: &id001
         action: perform-action
-        perform_action: script.calefaccion_leer_todos_horarios
-      icon_tap_action:
-        action: perform-action
-        perform_action: script.calefaccion_leer_todos_horarios
+        perform_action: script.calefaccion_panel_leer
+      icon_tap_action: *id001
       grid_options:
         columns: full
         rows: 1
+    - type: custom:bar-card
+      entity: input_number.progreso_calef_lectura
+      name: Leyendo horarios
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_calef_lectura'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '
     - type: markdown
       content: '{% set dias=[(''lunes'',''Lunes'',0),(''martes'',''Martes'',1),(''miercoles'',''Miércoles'',2),(''jueves'',''Jueves'',3),(''viernes'',''Viernes'',4),(''sabado'',''Sábado'',5),(''domingo'',''Domingo'',6)] %}
 
@@ -110,6 +144,42 @@ views:
       content: '{% set s=states(''input_text.calef_estado_guardar'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
       grid_options:
         columns: 6
+    - type: custom:bar-card
+      entity: input_number.progreso_calef_guardar
+      name: Guardado
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_calef_guardar'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '
   - type: grid
     cards:
     - type: heading
@@ -230,6 +300,42 @@ views:
       content: '{% set s=states(''input_text.calef_estado_copiar'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
       grid_options:
         columns: 6
+    - type: custom:bar-card
+      entity: input_number.progreso_calef_copiar
+      name: Copia
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_calef_copiar'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '
 - type: sections
   title: Agua caliente
   path: acs
@@ -242,24 +348,54 @@ views:
       heading: Mi semana
       icon: mdi:calendar-week
     - type: tile
-      entity: script.acs_leer_todos_horarios
+      entity: script.acs_panel_leer
       name: Actualizar horarios
       icon: mdi:refresh
       color: blue
       hide_state: true
-      tap_action:
+      tap_action: &id002
         action: perform-action
-        perform_action: script.acs_leer_todos_horarios
-        data:
-          programa: ACS
-      icon_tap_action:
-        action: perform-action
-        perform_action: script.acs_leer_todos_horarios
-        data:
-          programa: ACS
+        perform_action: script.acs_panel_leer
+      icon_tap_action: *id002
       grid_options:
         columns: full
         rows: 1
+    - type: custom:bar-card
+      entity: input_number.progreso_acs_lectura
+      name: Leyendo horarios
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_acs_lectura'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '
     - type: markdown
       content: '{% set dias=[(''lunes'',''Lunes'',0),(''martes'',''Martes'',1),(''miercoles'',''Miércoles'',2),(''jueves'',''Jueves'',3),(''viernes'',''Viernes'',4),(''sabado'',''Sábado'',5),(''domingo'',''Domingo'',6)] %}
 
@@ -355,6 +491,42 @@ views:
       content: '{% set s=states(''input_text.acs_estado_guardar'') %}{% if ''|'' in s %}<ha-alert alert-type="{{ s.split(''|'')[0] }}">{{ s.split(''|'')[1] }}</ha-alert>{% endif %}'
       grid_options:
         columns: 6
+    - type: custom:bar-card
+      entity: input_number.progreso_acs_guardar
+      name: Guardado
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_acs_guardar'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '
 - type: sections
   title: Ruido
   path: ruido
@@ -381,6 +553,42 @@ views:
       grid_options:
         columns: full
         rows: 1
+    - type: custom:bar-card
+      entity: input_number.progreso_ruido_lectura
+      name: Leyendo horarios
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_ruido_lectura'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '
     - type: markdown
       content: '{% set dias=[(''lunes'',''Lunes'',0),(''martes'',''Martes'',1),(''miercoles'',''Miércoles'',2),(''jueves'',''Jueves'',3),(''viernes'',''Viernes'',4),(''sabado'',''Sábado'',5),(''domingo'',''Domingo'',6)] %}
 
@@ -544,12 +752,12 @@ views:
       icon: mdi:content-save
       color: green
       hide_state: true
-      tap_action: &id001
+      tap_action: &id003
         action: perform-action
         perform_action: script.ruido_guardar_dias
         confirmation:
           text: ¿Escribir este horario de ruido en los días marcados?
-      icon_tap_action: *id001
+      icon_tap_action: *id003
       grid_options:
         columns: 6
         rows: 1
@@ -558,3 +766,39 @@ views:
       content: '{% set l=[] + [(''lunes'',''Lunes''),(''martes'',''Martes''),(''miercoles'',''Miércoles''),(''jueves'',''Jueves''),(''viernes'',''Viernes''),(''sabado'',''Sábado''),(''domingo'',''Domingo'')] %}{% set ns=namespace(d=[]) %}{% for k,n in l %}{% if is_state(''input_boolean.ruido_copiar_''~k,''on'') %}{% set ns.d=ns.d+[n] %}{% endif %}{% endfor %}{% set s=states(''input_text.ruido_estado_guardar'') %}{% set p=s.split(''|'') %}{% if p[0]==''info'' %}<ha-alert alert-type="info">{{ p[1] }}</ha-alert>{% elif ns.d %}Guarda las franjas en: **{{ ns.d|join('', '') }}**{% elif ''|'' in s %}<ha-alert alert-type="{{ p[0] }}">{{ p[1] }}</ha-alert>{% else %}Marca los días donde quieres guardar las franjas.{% endif %}'
       grid_options:
         columns: 6
+    - type: custom:bar-card
+      entity: input_number.progreso_ruido_guardar
+      name: Guardado
+      min: 0
+      max: 100
+      unit_of_measurement: '%'
+      decimal: 0
+      height: 24px
+      positions:
+        icon: 'off'
+        indicator: 'off'
+        name: inside
+        value: inside
+      color: '#fb8c00'
+      severity:
+      - from: 0
+        to: 99
+        color: '#fb8c00'
+      - from: 100
+        to: 100
+        color: '#43a047'
+      animation:
+        state: 'off'
+      grid_options:
+        columns: full
+        rows: 1
+      card_mod:
+        style: '@keyframes parpadeo { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+
+          {% if states(''input_number.progreso_ruido_guardar'') | float(0) >= 100 %}
+
+          ha-card { animation: parpadeo 0.7s ease-in-out 4; }
+
+          {% endif %}
+
+          '

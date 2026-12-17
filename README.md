@@ -18,6 +18,7 @@ Panel para ver y cambiar desde Home Assistant los programas semanales de **calef
 - Permite cargar, editar y guardar un día, con un aviso del resultado.
 - Calefacción: copia un día a otros. Ruido: guarda en varios días a la vez.
 - Tras guardar, vuelve a leer el termostato y comprueba que las horas coinciden.
+- **Barras de progreso** al leer, guardar y copiar (con *Bar Card*).
 
 ## En qué está basado
 - **Aerotermia Saunier Duval** (del grupo Vaillant; en el bus aparece como `Vaillant`). Unidad exterior `HMU00` y termostato `BASS0`.
@@ -36,7 +37,8 @@ Está escrita para quien no es técnico. Los textos en recuadro negro son **órd
 
 1. Acceso a la **consola del ordenador donde funciona ebusd** (en el autor, un contenedor en Proxmox).
 2. Acceso a **tus archivos de Home Assistant** (un editor de archivos o la consola de Home Assistant).
-3. Unos 30–45 minutos y no tener a nadie dependiendo de la calefacción en ese rato.
+3. Las tarjetas **Bar Card** y **card_mod**, instaladas desde HACS. La primera dibuja las barras de progreso y la segunda las hace parpadear al terminar; sin ellas, el resto del panel funciona.
+4. Unos 30–45 minutos y no tener a nadie dependiendo de la calefacción en ese rato.
 
 ## Paso 1 · Copias de seguridad (obligatorio)
 
@@ -219,7 +221,7 @@ Si la comprobación da error, **no reinicies**: revisa los espacios o quita las 
 2. Comprueba que las barras coinciden con las horas de tu termostato.
 3. Elige un día y pulsa **Cargar**. Debe aparecer un aviso verde.
 
-Hasta aquí no se ha escrito nada en el termostato.
+Mientras lee, una **barra de progreso** muestra cuánto falta. Hasta aquí no se ha escrito nada en el termostato.
 
 ## Paso 8 · Primer guardado (con cuidado)
 

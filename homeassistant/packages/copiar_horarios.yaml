@@ -42,6 +42,11 @@ script:
           value: info|Guardando... espera a que termine.
       - variables:
           mal: []
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_calef_copiar
+        data:
+          value: 0
       - repeat:
           for_each: '{{ destinos }}'
           sequence:
@@ -73,6 +78,11 @@ script:
               data:
                 option: '{{ origen }}'
             - stop: Copia sin confirmar
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.progreso_calef_copiar
+            data:
+              value: '{{ (repeat.index / (destinos|count) * 100) | round(0) }}'
       - action: input_select.select_option
         target:
           entity_id: input_select.calefaccion_horario_dia
@@ -93,6 +103,11 @@ script:
           entity_id: input_text.calef_estado_copiar
         data:
           value: success|Todo guardado correctamente a las {{ now().strftime('%H:%M:%S') }}
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_calef_copiar
+        data:
+          value: 100
       else:
       - if:
         - condition: template
@@ -159,16 +174,36 @@ script:
           entity_id: input_text.acs_estado_guardar
         data:
           value: info|Guardando...
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_acs_guardar
+        data:
+          value: 10
       - action: script.acs_aplicar_horario
         continue_on_error: true
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_acs_guardar
+        data:
+          value: 60
       - delay:
           seconds: 8
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_acs_guardar
+        data:
+          value: 90
       - variables:
           leido: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][state_attr(''input_select.acs_horario_dia'',''options'').index(states(''input_select.acs_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,4) %}{% set v=states(''sensor.acs_horario_''~slug~''_''~i) %}{% if ''-'' in v %}{% set ns.f=ns.f+[v.split(''@'')[0]] %}{% endif %}{% endfor %}{{ ns.f }}'
       - if:
         - condition: template
           value_template: '{{ leido == plan.f }}'
         then:
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.progreso_acs_guardar
+          data:
+            value: 100
         - action: input_text.set_value
           target:
             entity_id: input_text.acs_estado_guardar
@@ -229,18 +264,38 @@ script:
           entity_id: input_text.calef_estado_guardar
         data:
           value: info|Guardando...
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_calef_guardar
+        data:
+          value: 10
       - action: script.calefaccion_aplicar_horario
         continue_on_error: true
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_calef_guardar
+        data:
+          value: 60
       - wait_template: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~slug~''_''~i) %}{% if ''@'' in v %}{% set p=v.split(''@'') %}{% set ns.f=ns.f+[p[0]~''@''~''%.1f''|format(p[1]|float)] %}{% endif %}{% endfor %}{{ ns.f == plan.f }}'
         timeout:
           seconds: 30
         continue_on_timeout: true
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.progreso_calef_guardar
+        data:
+          value: 90
       - variables:
           bien: '{% set slug=[''lunes'',''martes'',''miercoles'',''jueves'',''viernes'',''sabado'',''domingo''][[''Lunes'',''Martes'',''Miércoles'',''Jueves'',''Viernes'',''Sábado'',''Domingo''].index(states(''input_select.calefaccion_horario_dia''))] %}{% set ns=namespace(f=[]) %}{% for i in range(1,13) %}{% set v=states(''sensor.calefaccion_horario_''~slug~''_''~i) %}{% if ''@'' in v %}{% set p=v.split(''@'') %}{% set ns.f=ns.f+[p[0]~''@''~''%.1f''|format(p[1]|float)] %}{% endif %}{% endfor %}{{ ns.f == plan.f }}'
       - if:
         - condition: template
           value_template: '{{ bien }}'
         then:
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.progreso_calef_guardar
+          data:
+            value: 100
         - action: input_text.set_value
           target:
             entity_id: input_text.calef_estado_guardar
@@ -258,6 +313,76 @@ script:
           entity_id: input_text.calef_estado_guardar
         data:
           value: 'error|No se ha guardado: revisa las franjas (HH:MM-HH:MM@T con dos cifras, en orden y sin solapes).'
+  calefaccion_panel_leer:
+    alias: Calefacción panel - Leer horarios
+    mode: single
+    icon: mdi:refresh
+    sequence:
+    - variables:
+        topics: '{% set ns=namespace(l=[''Z1TimerHeatSlots'']) %}{% for d in [''Monday'', ''Tuesday'', ''Wednesday'', ''Thursday'', ''Friday'', ''Saturday'', ''Sunday''] %}{% for i in range(12) %}{% set ns.l=ns.l+[''Z1TimerHeat_''~d~i] %}{% endfor %}{% endfor %}{{ ns.l }}'
+        total: '{{ topics|count }}'
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.progreso_calef_lectura
+      data:
+        value: 0
+    - repeat:
+        for_each: '{{ topics }}'
+        sequence:
+        - action: mqtt.publish
+          data:
+            topic: domotica/ebusd/bass0/{{ repeat.item }}/get
+            payload: '1'
+            retain: false
+        - delay:
+            milliseconds: 250
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.progreso_calef_lectura
+          data:
+            value: '{{ (repeat.index / total * 100) | round(0) }}'
+    - delay:
+        seconds: 3
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.progreso_calef_lectura
+      data:
+        value: 100
+  acs_panel_leer:
+    alias: ACS panel - Leer horarios
+    mode: single
+    icon: mdi:refresh
+    sequence:
+    - variables:
+        topics: '{% set ns=namespace(l=[''HwcTimerSlots'']) %}{% for d in [''Monday'', ''Tuesday'', ''Wednesday'', ''Thursday'', ''Friday'', ''Saturday'', ''Sunday''] %}{% for i in range(3) %}{% set ns.l=ns.l+[''HwcTimer_''~d~i] %}{% endfor %}{% endfor %}{{ ns.l }}'
+        total: '{{ topics|count }}'
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.progreso_acs_lectura
+      data:
+        value: 0
+    - repeat:
+        for_each: '{{ topics }}'
+        sequence:
+        - action: mqtt.publish
+          data:
+            topic: domotica/ebusd/bass0/{{ repeat.item }}/get
+            payload: '1'
+            retain: false
+        - delay:
+            milliseconds: 250
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.progreso_acs_lectura
+          data:
+            value: '{{ (repeat.index / total * 100) | round(0) }}'
+    - delay:
+        seconds: 3
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.progreso_acs_lectura
+      data:
+        value: 100
 input_text:
   acs_estado_carga:
     name: ACS estado carga
@@ -274,3 +399,78 @@ input_text:
   calef_estado_copiar:
     name: Calefacción estado copiar
     max: 255
+input_number:
+  progreso_calef_lectura:
+    name: Progreso Calefacción lectura
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'
+  progreso_calef_guardar:
+    name: Progreso Calefacción guardado
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'
+  progreso_calef_copiar:
+    name: Progreso Calefacción copia
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'
+  progreso_acs_lectura:
+    name: Progreso ACS lectura
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'
+  progreso_acs_guardar:
+    name: Progreso ACS guardado
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: '%'
+automation:
+- alias: Progreso - volver a 0 tras terminar
+  id: progreso_volver_a_cero
+  mode: parallel
+  max: 20
+  triggers:
+  - trigger: numeric_state
+    entity_id: &id002
+    - input_number.progreso_calef_lectura
+    - input_number.progreso_calef_guardar
+    - input_number.progreso_calef_copiar
+    - input_number.progreso_acs_lectura
+    - input_number.progreso_acs_guardar
+    - input_number.progreso_ruido_lectura
+    - input_number.progreso_ruido_guardar
+    above: 99
+    for:
+      seconds: 6
+    id: fin
+  - trigger: homeassistant
+    event: start
+    id: inicio
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: fin
+      sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: '{{ trigger.entity_id }}'
+        data:
+          value: 0
+    default:
+    - action: input_number.set_value
+      target:
+        entity_id: *id002
+      data:
+        value: 0
