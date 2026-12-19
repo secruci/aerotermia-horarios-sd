@@ -1,8 +1,8 @@
-# Aerotermia Vaillant (ebusd) - programas horarios del termostato desde Home Assistant
-# Package generado con build/build_package.cjs. Ver README.md (requisitos, instalacion, avisos).
+# Aerotermia Saunier Duval (ebusd) - programas horarios del termostato desde Home Assistant
+# Ver README.md e INSTALACION.md (requisitos, instalacion, avisos).
 # Los scripts *_aplicar_* ESCRIBEN en el bus eBUS.
-# Topics: todos usan el prefijo domotica/ebusd/bass0/ (circuito bass0 del termostato); si el tuyo se llama distinto,
-# sustituye 'domotica/ebusd/bass0/' en este fichero.
+# Topics: todos usan el prefijo domotica/ebusd/bass0/ (circuito bass0 del termostato). Si el tuyo es distinto,
+# ejecuta "sh personalizar.sh TU_PREFIJO TU_CIRCUITO" desde la raiz del repositorio.
 input_select:
   acs_horario_dia:
     name: ACS horario día
@@ -21,7 +21,6 @@ input_select:
     options:
       - ACS
       - Refrigeración
-      - Reducción de ruido
   calefaccion_horario_dia:
     name: Calefaccion horario dia
     icon: mdi:calendar-week
@@ -1852,300 +1851,6 @@ mqtt:
         manufacturer: ebusd
         model: Programas horarios del termostato (b555)
       entity_category: diagnostic
-    - name: Ruido horario Lunes 1
-      unique_id: ruido_horario_lunes_1
-      default_entity_id: sensor.ruido_horario_lunes_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Monday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Lunes 2
-      unique_id: ruido_horario_lunes_2
-      default_entity_id: sensor.ruido_horario_lunes_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Monday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Lunes 3
-      unique_id: ruido_horario_lunes_3
-      default_entity_id: sensor.ruido_horario_lunes_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Monday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Martes 1
-      unique_id: ruido_horario_martes_1
-      default_entity_id: sensor.ruido_horario_martes_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Tuesday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Martes 2
-      unique_id: ruido_horario_martes_2
-      default_entity_id: sensor.ruido_horario_martes_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Tuesday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Martes 3
-      unique_id: ruido_horario_martes_3
-      default_entity_id: sensor.ruido_horario_martes_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Tuesday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Miercoles 1
-      unique_id: ruido_horario_miercoles_1
-      default_entity_id: sensor.ruido_horario_miercoles_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Wednesday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Miercoles 2
-      unique_id: ruido_horario_miercoles_2
-      default_entity_id: sensor.ruido_horario_miercoles_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Wednesday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Miercoles 3
-      unique_id: ruido_horario_miercoles_3
-      default_entity_id: sensor.ruido_horario_miercoles_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Wednesday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Jueves 1
-      unique_id: ruido_horario_jueves_1
-      default_entity_id: sensor.ruido_horario_jueves_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Thursday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Jueves 2
-      unique_id: ruido_horario_jueves_2
-      default_entity_id: sensor.ruido_horario_jueves_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Thursday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Jueves 3
-      unique_id: ruido_horario_jueves_3
-      default_entity_id: sensor.ruido_horario_jueves_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Thursday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Viernes 1
-      unique_id: ruido_horario_viernes_1
-      default_entity_id: sensor.ruido_horario_viernes_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Friday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Viernes 2
-      unique_id: ruido_horario_viernes_2
-      default_entity_id: sensor.ruido_horario_viernes_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Friday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Viernes 3
-      unique_id: ruido_horario_viernes_3
-      default_entity_id: sensor.ruido_horario_viernes_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Friday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Sabado 1
-      unique_id: ruido_horario_sabado_1
-      default_entity_id: sensor.ruido_horario_sabado_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Saturday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Sabado 2
-      unique_id: ruido_horario_sabado_2
-      default_entity_id: sensor.ruido_horario_sabado_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Saturday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Sabado 3
-      unique_id: ruido_horario_sabado_3
-      default_entity_id: sensor.ruido_horario_sabado_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Saturday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Domingo 1
-      unique_id: ruido_horario_domingo_1
-      default_entity_id: sensor.ruido_horario_domingo_1
-      state_topic: domotica/ebusd/bass0/SilentTimer_Sunday0
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Domingo 2
-      unique_id: ruido_horario_domingo_2
-      default_entity_id: sensor.ruido_horario_domingo_2
-      state_topic: domotica/ebusd/bass0/SilentTimer_Sunday1
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
-    - name: Ruido horario Domingo 3
-      unique_id: ruido_horario_domingo_3
-      default_entity_id: sensor.ruido_horario_domingo_3
-      state_topic: domotica/ebusd/bass0/SilentTimer_Sunday2
-      value_template: "{% if value_json.from.value == value_json.to.value %}sin franja{% else %}{{ value_json.from.value }}-{{ value_json.to.value }}{% endif %}"
-      icon: mdi:volume-off
-      device:
-        identifiers:
-          - aerotermia_horarios
-        name: Horarios aerotermia
-        via_device: ebusd
-        manufacturer: ebusd
-        model: Programas horarios del termostato (b555)
-      entity_category: diagnostic
 template:
   - switch:
       - name: Reducción de ruido
@@ -2233,25 +1938,25 @@ template:
         state: "{% set ns = namespace(n=0, t=[]) %}{% for i in range(1, 13) %}{% set v = states('sensor.calefaccion_horario_domingo_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] and '@' in v %}{% set ns.n = ns.n + 1 %}{% set ns.t = ns.t + [v.split('@')[1] | float(0)] %}{% endif %}{% endfor %}{{ (ns.n ~ (' franja' if ns.n == 1 else ' franjas') ~ ' · ' ~ ns.t | min ~ '–' ~ ns.t | max ~ ' °C') if ns.n else '—' }}"
       - name: Ruido resumen Lunes
         unique_id: ruido_resumen_lunes
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_lunes_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'lunes') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[0] | int(99) if nn is sequence and nn is not string and nn | length > 0 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
       - name: Ruido resumen Martes
         unique_id: ruido_resumen_martes
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_martes_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'martes') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[1] | int(99) if nn is sequence and nn is not string and nn | length > 1 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
       - name: Ruido resumen Miercoles
         unique_id: ruido_resumen_miercoles
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_miercoles_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'miercoles') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[2] | int(99) if nn is sequence and nn is not string and nn | length > 2 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
       - name: Ruido resumen Jueves
         unique_id: ruido_resumen_jueves
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_jueves_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'jueves') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[3] | int(99) if nn is sequence and nn is not string and nn | length > 3 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
       - name: Ruido resumen Viernes
         unique_id: ruido_resumen_viernes
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_viernes_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'viernes') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[4] | int(99) if nn is sequence and nn is not string and nn | length > 4 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
       - name: Ruido resumen Sabado
         unique_id: ruido_resumen_sabado
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_sabado_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'sabado') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[5] | int(99) if nn is sequence and nn is not string and nn | length > 5 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
       - name: Ruido resumen Domingo
         unique_id: ruido_resumen_domingo
-        state: "{% set ns = namespace(l=[]) %}{% for i in [1, 2, 3] %}{% set v = states('sensor.ruido_horario_domingo_' ~ i) %}{% if v not in ['sin franja', 'unknown', 'unavailable'] %}{% set ns.l = ns.l + [v] %}{% endif %}{% endfor %}{{ ns.l | join(' · ') if ns.l else '—' }}"
+        state: "{% set a = state_attr('sensor.ruido_franjas', 'domingo') %}{% set nn = state_attr('sensor.ruido_franjas', 'num') %}{% set n = nn[6] | int(99) if nn is sequence and nn is not string and nn | length > 6 else 99 %}{% set ns = namespace(l=[]) %}{% if a is mapping %}{% for k in a | sort %}{% set p = a[k].split('-') %}{% if k[1:] | int(99) < n and p | length == 2 and p[0] != p[1] %}{% set ns.l = ns.l + [a[k]] %}{% endif %}{% endfor %}{% endif %}{{ ns.l | join(' · ') if ns.l else '—' }}"
 automation:
   - id: aerotermia_ruido_sincronizar_estado
     alias: Reducción de ruido - Sincronizar estado semanal
@@ -2294,9 +1999,9 @@ automation:
 
 script:
   acs_aplicar_horario:
-    alias: ACS/Refrigeración/Ruido - Aplicar horario del día al termostato
+    alias: ACS/Refrigeración - Aplicar horario del día al termostato
     icon: mdi:water-boiler-auto
-    description: "Escribe en el termostato (b555, circuito bass0) las franjas del día y programa elegidos (ACS, Refrigeración Z1 o Reducción de ruido), en orden, usando los helpers 'ACS horario ...'. El número de franjas se deduce: cuenta hasta la última franja rellena (desde = hasta, p. ej. 00:00-00:00, es vacía). Sin huecos ni solapes. El termostato rechaza (código 04) una franja suelta, por eso se manda el día completo desde la franja 1. 'hasta' 23:59 y 00:00 se envían como 24:00. Escribe de verdad en el bus eBUS. Solo en Reducción de ruido se permite dejar el día vacío (0 franjas): se envía 0;0;00:00;00:00."
+    description: "Escribe en el termostato (b555, circuito bass0) las franjas del día y programa elegidos (ACS o Refrigeración Z1), en orden, usando los helpers 'ACS horario ...'. El número de franjas se deduce: cuenta hasta la última franja rellena (desde = hasta, p. ej. 00:00-00:00, es vacía). Sin huecos ni solapes. El termostato rechaza (código 04) una franja suelta, por eso se manda el día completo desde la franja 1. 'hasta' 23:59 y 00:00 se envían como 24:00. Escribe de verdad en el bus eBUS. Solo en Reducción de ruido se permite dejar el día vacío (0 franjas): se envía 0;0;00:00;00:00."
     mode: single
     sequence:
       - variables:
@@ -2309,16 +2014,16 @@ script:
             - Saturday
             - Sunday
           programa: "{{ states('input_select.acs_horario_programa') }}"
-          set_pref: "{{ {'ACS': 'HwcTimerSet_', 'Refrigeración': 'Z1TimerCoolSet_', 'Reducción de ruido': 'SilentTimerSet_'}[programa] }}"
-          get_pref: "{{ {'ACS': 'HwcTimer_', 'Refrigeración': 'Z1TimerCool_', 'Reducción de ruido': 'SilentTimer_'}[programa] }}"
-          slots_topic: "{{ {'ACS': 'HwcTimerSlots', 'Refrigeración': 'Z1TimerCoolSlots', 'Reducción de ruido': 'SilentTimerSlots'}[programa] }}"
+          set_pref: "{{ {'ACS': 'HwcTimerSet_', 'Refrigeración': 'Z1TimerCoolSet_'}[programa] }}"
+          get_pref: "{{ {'ACS': 'HwcTimer_', 'Refrigeración': 'Z1TimerCool_'}[programa] }}"
+          slots_topic: "{{ {'ACS': 'HwcTimerSlots', 'Refrigeración': 'Z1TimerCoolSlots'}[programa] }}"
           dia_idx: "{{ state_attr('input_select.acs_horario_dia', 'options').index(states('input_select.acs_horario_dia')) }}"
           dia_en: "{{ dias_en[dia_idx | int] }}"
           desde: "{{ [states('input_datetime.acs_horario_desde')[:5], states('input_datetime.acs_horario_franja_2_desde')[:5], states('input_datetime.acs_horario_franja_3_desde')[:5]] }}"
           hasta_raw: "{{ [states('input_datetime.acs_horario_hasta')[:5], states('input_datetime.acs_horario_franja_2_hasta')[:5], states('input_datetime.acs_horario_franja_3_hasta')[:5]] }}"
           hasta: "{{ hasta_raw | map('replace', '00:00', '24:00') | map('replace', '23:59', '24:00') | list }}"
           total: "{% set ns = namespace(n=0) %}{% for i in range(3) %}{% if desde[i] != hasta_raw[i] %}{% set ns.n = i + 1 %}{% endif %}{% endfor %}{{ ns.n }}"
-          valido: "{% set ns = namespace(ok=(total | int > 0 or programa == 'Reducción de ruido')) %}{% for i in range(total | int) %}{% if desde[i] == hasta_raw[i] or desde[i] >= hasta[i] %}{% set ns.ok = false %}{% endif %}{% if i > 0 and desde[i] < hasta[i - 1] %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}"
+          valido: "{% set ns = namespace(ok=(total | int > 0)) %}{% for i in range(total | int) %}{% if desde[i] == hasta_raw[i] or desde[i] >= hasta[i] %}{% set ns.ok = false %}{% endif %}{% if i > 0 and desde[i] < hasta[i - 1] %}{% set ns.ok = false %}{% endif %}{% endfor %}{{ ns.ok }}"
       - if:
           - condition: template
             value_template: "{{ valido }}"
@@ -2365,7 +2070,7 @@ script:
           - stop: Franjas no válidas
             error: true
   acs_cargar_horario_dia:
-    alias: ACS/Refrigeración/Ruido - Cargar horario actual del día en el formulario
+    alias: ACS/Refrigeración - Cargar horario actual del día en el formulario
     icon: mdi:download
     description: Copia a los helpers 'ACS horario ...' las franjas que tiene ahora el termostato para el día y programa elegidos (solo lectura; no escribe en el bus). Una franja inexistente se carga como 00:00-00:00 (vacía); 24:00 se carga como 23:59.
     mode: single
@@ -2388,8 +2093,8 @@ script:
             - sabado
             - domingo
           programa: "{{ states('input_select.acs_horario_programa') }}"
-          get_pref: "{{ {'ACS': 'HwcTimer_', 'Refrigeración': 'Z1TimerCool_', 'Reducción de ruido': 'SilentTimer_'}[programa] }}"
-          sens_pref: "{{ {'ACS': 'acs_horario_', 'Refrigeración': 'refrigeracion_horario_', 'Reducción de ruido': 'ruido_horario_'}[programa] }}"
+          get_pref: "{{ {'ACS': 'HwcTimer_', 'Refrigeración': 'Z1TimerCool_'}[programa] }}"
+          sens_pref: "{{ {'ACS': 'acs_horario_', 'Refrigeración': 'refrigeracion_horario_'}[programa] }}"
           dia_idx: "{{ state_attr('input_select.acs_horario_dia', 'options').index(states('input_select.acs_horario_dia')) }}"
           dia_en: "{{ dias_en[dia_idx | int] }}"
           slug: "{{ slugs[dia_idx | int] }}"
@@ -2432,7 +2137,7 @@ script:
               data:
                 time: "{{ h }}"
   acs_seleccionar_y_cargar:
-    alias: ACS/Refrigeración/Ruido - Seleccionar día y cargar su horario
+    alias: ACS/Refrigeración - Seleccionar día y cargar su horario
     icon: mdi:cursor-default-click
     description: Pone programa y día en el formulario y carga el horario actual del termostato (solo lectura; no escribe en el bus). Lo usan las filas de las listas de la vista Aerotermia Horarios.
     mode: single
@@ -2453,14 +2158,13 @@ script:
               - Domingo
       programa:
         name: Programa
-        description: ACS, Refrigeración o Reducción de ruido
+        description: ACS o Refrigeración
         required: true
         selector:
           select:
             options:
               - ACS
               - Refrigeración
-              - Reducción de ruido
     sequence:
       - action: input_select.select_option
         target:
@@ -2474,7 +2178,7 @@ script:
           option: "{{ dia }}"
       - action: script.acs_cargar_horario_dia
   acs_leer_todos_horarios:
-    alias: ACS/Refrigeración/Ruido - Leer todos los horarios del termostato
+    alias: ACS/Refrigeración - Leer todos los horarios del termostato
     icon: mdi:refresh
     description: "Solo lectura (no escribe en el bus): pide a ebusd que relea del termostato el número de franjas y las 3 franjas de los 7 días del programa indicado, o de los tres si es 'Todos', para refrescar las tablas de la vista Aerotermia Horarios."
     mode: single
@@ -2490,7 +2194,6 @@ script:
               - Todos
               - ACS
               - Refrigeración
-              - Reducción de ruido
     sequence:
       - variables:
           prog: "{{ programa | default('Todos') }}"
@@ -2502,7 +2205,7 @@ script:
             - Friday
             - Saturday
             - Sunday
-          topics: "{% set m = {'ACS': ['HwcTimer_', 'HwcTimerSlots'], 'Refrigeración': ['Z1TimerCool_', 'Z1TimerCoolSlots'], 'Reducción de ruido': ['SilentTimer_', 'SilentTimerSlots']} %}{% set sel = (m.keys() | list) if prog == 'Todos' else [prog] %}{% set ns = namespace(l=[]) %}{% for k in sel %}{% set ns.l = ns.l + [m[k][1]] %}{% for d in dias %}{% for i in range(3) %}{% set ns.l = ns.l + [m[k][0] ~ d ~ i] %}{% endfor %}{% endfor %}{% endfor %}{{ ns.l }}"
+          topics: "{% set m = {'ACS': ['HwcTimer_', 'HwcTimerSlots'], 'Refrigeración': ['Z1TimerCool_', 'Z1TimerCoolSlots']} %}{% set sel = (m.keys() | list) if prog == 'Todos' else [prog] %}{% set ns = namespace(l=[]) %}{% for k in sel %}{% set ns.l = ns.l + [m[k][1]] %}{% for d in dias %}{% for i in range(3) %}{% set ns.l = ns.l + [m[k][0] ~ d ~ i] %}{% endfor %}{% endfor %}{% endfor %}{{ ns.l }}"
       - repeat:
           for_each: "{{ topics }}"
           sequence:
@@ -2678,103 +2381,49 @@ script:
 
   ruido_activar_semana:
     alias: Reducción de ruido - Activar toda la semana
+    description: >-
+      Aplica a los 7 días el horario de los helpers "Ruido semanal desde/hasta".
+      Usa el mismo guardado verificado de la pestaña Ruido (script ruido_guardar_dias,
+      mensajes silentTimer.*). Minutos de 10 en 10. Si cruza la medianoche genera 2 franjas.
     icon: mdi:volume-off
-    description: "Aplica el horario de reducción de ruido configurado en los helpers a los 7 días de la semana en el termostato (b555, bass0). Si cruza la medianoche (desde > hasta), genera automáticamente 2 franjas por día."
     mode: single
     sequence:
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.ruido_horario_semana
-      - variables:
-          dias_en:
-            - Monday
-            - Tuesday
-            - Wednesday
-            - Thursday
-            - Friday
-            - Saturday
-            - Sunday
-          d_raw: "{{ states('input_datetime.ruido_horario_desde') }}"
-          h_raw: "{{ states('input_datetime.ruido_horario_hasta') }}"
-          desde: "{{ (d_raw[:5] if d_raw not in ['unknown', 'unavailable', ''] else '00:00') }}"
-          hasta_val: "{{ (h_raw[:5] if h_raw not in ['unknown', 'unavailable', ''] else '23:59') }}"
-          cruza_medianoche: "{{ desde > hasta_val and hasta_val not in ['00:00', '23:59'] }}"
-          hasta_eff: "{{ '24:00' if hasta_val in ['00:00', '23:59'] else hasta_val }}"
-          payloads: >-
-            {% if cruza_medianoche %}
-              {{ ['0;2;00:00;' ~ hasta_val, '1;2;' ~ desde ~ ';24:00'] }}
-            {% else %}
-              {{ ['0;1;' ~ desde ~ ';' ~ hasta_eff] }}
-            {% endif %}
-      - repeat:
-          for_each: "{{ dias_en }}"
-          sequence:
-            - variables:
-                dia: "{{ repeat.item }}"
-            - repeat:
-                for_each: "{{ payloads }}"
-                sequence:
-                  - action: mqtt.publish
-                    data:
-                      topic: "domotica/ebusd/bass0/SilentTimerSet_{{ dia }}/set"
-                      payload: "{{ repeat.item }}"
-                      qos: 1
-                      retain: false
-                  - delay:
-                      milliseconds: 1200
-      - delay:
-          seconds: 2
-      - action: script.acs_leer_todos_horarios
-        data:
-          programa: "Reducción de ruido"
-      - action: persistent_notification.create
-        data:
-          title: "Reducción de ruido activada"
-          message: >-
-            Horario aplicado a toda la semana (Lunes a Domingo):
-            {% if cruza_medianoche %}
-              00:00-{{ hasta_val }} y {{ desde }}-24:00.
-            {% else %}
-              {{ desde }}-{{ hasta_eff }}.
-            {% endif %}
-          notification_id: ruido_semana
-
+    - variables:
+        d_raw: "{{ states('input_datetime.ruido_horario_desde') }}"
+        h_raw: "{{ states('input_datetime.ruido_horario_hasta') }}"
+        desde: "{{ d_raw[:5] if d_raw not in ['unknown', 'unavailable', ''] else '00:00' }}"
+        hasta_val: "{{ h_raw[:5] if h_raw not in ['unknown', 'unavailable', ''] else '23:59' }}"
+        hasta_eff: "{{ '24:00' if hasta_val in ['00:00', '23:59'] else hasta_val }}"
+        cruza_medianoche: "{{ desde > hasta_val and hasta_val not in ['00:00', '23:59'] }}"
+        texto: "{% if cruza_medianoche %}00:00-{{ hasta_val }}, {{ desde }}-24:00{% else %}{{ desde }}-{{ hasta_eff }}{% endif %}"
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.ruido_editar_texto
+      data:
+        value: "{{ texto }}"
+    - action: input_boolean.turn_on
+      target:
+        entity_id:
+        - input_boolean.ruido_copiar_lunes
+        - input_boolean.ruido_copiar_martes
+        - input_boolean.ruido_copiar_miercoles
+        - input_boolean.ruido_copiar_jueves
+        - input_boolean.ruido_copiar_viernes
+        - input_boolean.ruido_copiar_sabado
+        - input_boolean.ruido_copiar_domingo
+    - action: script.ruido_guardar_dias
   ruido_desactivar_semana:
     alias: Reducción de ruido - Desactivar toda la semana (limpiar)
+    description: >-
+      Con los archivos antiguos de ebusd (silentTimer.*) no está probada la escritura de 0 franjas,
+      así que este script NO borra nada: solo avisa. Para cambiar el horario usa la pestaña Ruido.
     icon: mdi:volume-high
-    description: "Elimina las franjas de reducción de ruido en los 7 días de la semana en el termostato (b555, bass0), dejando el planificador limpio (0 franjas)."
     mode: single
     sequence:
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.ruido_horario_semana
-      - variables:
-          dias_en:
-            - Monday
-            - Tuesday
-            - Wednesday
-            - Thursday
-            - Friday
-            - Saturday
-            - Sunday
-      - repeat:
-          for_each: "{{ dias_en }}"
-          sequence:
-            - action: mqtt.publish
-              data:
-                topic: "domotica/ebusd/bass0/SilentTimerSet_{{ repeat.item }}/set"
-                payload: "0;0;00:00;00:00"
-                qos: 1
-                retain: false
-            - delay:
-                milliseconds: 1200
-      - delay:
-          seconds: 2
-      - action: script.acs_leer_todos_horarios
-        data:
-          programa: "Reducción de ruido"
-      - action: persistent_notification.create
-        data:
-          title: "Reducción de ruido desactivada"
-          message: "Se han eliminado todas las franjas de reducción de ruido de la semana (Lunes a Domingo)."
-          notification_id: ruido_semana
+    - action: persistent_notification.create
+      data:
+        title: Reducción de ruido
+        notification_id: ruido_semana
+        message: >-
+          No se ha cambiado nada en el termostato. Para modificar o acortar el horario de ruido
+          usa la pestaña Ruido (elige día, edita las franjas y guarda).
