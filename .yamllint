@@ -1,0 +1,7 @@
+extends: relaxed
+rules:
+  line-length: disable
+  truthy: disable
+  indentation:
+    spaces: consistent
+    indent-sequences: whatever
