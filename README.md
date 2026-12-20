@@ -34,7 +34,7 @@ Panel para ver y cambiar desde Home Assistant los programas semanales de **calef
 | Home Assistant | 2025.10 o posterior |
 | Unidad exterior / termostato | `HMU00` / `BASS0` (Saunier Duval, aparece como `Vaillant` en el bus) |
 | Conexión eBUS | Adaptador por red, MQTT hacia Home Assistant |
-| Archivos de configuración de ebusd | Formato antiguo (`ebusd-2.1.x`); no probado con el formato nuevo |
+| Archivos de configuración de ebusd | Formato antiguo (`ebusd-2.1.x`). Los mensajes de ruido se llaman `silentTimer.<Día>`; en el formato nuevo se llaman `SilentTimer_<Día><n>` y la pestaña Ruido no los lee. Sin probar con el formato nuevo |
 | Tarjetas de HA | *Bar Card* (barras de progreso) |
 
 ## Instalación
